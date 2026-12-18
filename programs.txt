@@ -1,0 +1,472 @@
+// 5 program
+import java.io.*;
+
+class Employee implements Serializable {
+
+    int id;
+    String name;
+    double salary;
+
+    Employee(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+
+    public String toString() {
+        return id + " " + name + " " + salary;
+    }
+}
+
+class Manager extends Employee {
+
+    String department;
+
+    Manager(int id, String name, double salary, String department) {
+
+        super(id, name, salary);
+        this.department = department;
+    }
+
+    public String toString() {
+        return super.toString() + " " + department;
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        try {
+            File file = new File("employee.dat");
+
+            if (file.createNewFile()) {
+                System.out.println("File created");
+            } else {
+                System.out.println("File already exists");
+            }
+
+            Manager m = new Manager(101, "Meena", 65000, "CSE");
+
+            // Writing object
+            FileOutputStream fos = new FileOutputStream(file);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
+
+            oos.writeObject(m);
+            oos.close();
+
+            System.out.println("Data written successfully");
+
+            // Reading object
+            FileInputStream fis = new FileInputStream(file);
+            ObjectInputStream ois = new ObjectInputStream(fis);
+
+            Manager obj = (Manager) ois.readObject();
+
+            System.out.println("Employee Details:");
+            System.out.println(obj);
+
+            ois.close();
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+// 6 program
+
+
+import java.io.*;
+
+abstract class Test {
+    protected double marks;
+
+    Test(double marks) {
+        this.marks = marks;
+    }
+
+    abstract void generateResult();
+
+    protected String grade() {
+        if (marks >= 90) return "A+";
+        if (marks >= 80) return "A";
+        if (marks >= 70) return "B";
+        if (marks >= 60) return "C";
+        if (marks >= 50) return "D";
+        return "F";
+    }
+}
+
+class OnlineTest extends Test {
+
+    OnlineTest(double marks) {
+        super(marks);
+    }
+
+    @Override
+    void generateResult() {
+        System.out.println("Online Test: Marks = " + marks
+                + ", Grade = " + grade());
+    }
+}
+
+class OfflineTest extends Test {
+
+    OfflineTest(double marks) {
+        super(marks);
+    }
+
+    @Override
+    final void generateResult() {
+        System.out.println("Offline Test: Marks = " + marks
+                + ", Grade = " + grade());
+    }
+}
+
+public class TestResultDemo {
+    public static void main(String[] args) {
+
+        File file = new File("marks.txt");
+
+        // Create file if it does not exist
+        if (!file.exists()) {
+            try (FileWriter writer = new FileWriter(file)) {
+                writer.write("78.5\n");
+                writer.write("91\n");
+            } catch (IOException e) {
+                System.out.println("Unable to create marks file.");
+                return;
+            }
+        }
+
+        // Read marks from file
+        try (FileReader reader = new FileReader(file);
+             BufferedReader br = new BufferedReader(reader)) {
+
+            String line;
+            int count = 0;
+
+            while ((line = br.readLine()) != null) {
+
+                double marks = Double.parseDouble(line.trim());
+
+                Test test;
+
+                if (count % 2 == 0) {
+                    test = new OnlineTest(marks);
+                } else {
+                    test = new OfflineTest(marks);
+                }
+
+                test.generateResult();
+                count++;
+            }
+
+        } catch (IOException | NumberFormatException e) {
+            System.out.println("Error reading marks: " + e.getMessage());
+        }
+    }
+}
+
+
+// 7
+---
+
+### Page 4
+
+**Module 4 - Program 1: Person / Staff Details**
+
+```java
+// File: university/staff/PersonDetails.java
+package university.staff;
+public interface PersonDetails {
+void display();
+}
+
+// File: university/staff/StaffDetails.java
+package university.staff;
+public interface StaffDetails extends PersonDetails {
+double calculateSalary() throws Exception;
+}
+
+// File: university/staff/Professor.java
+package university.staff;
+public class Professor implements StaffDetails {
+private String name;
+private double salary;
+public Professor (String name, double salary) {
+this.name = name;
+this.salary = salary;
+}
+@Override
+public void display() {
+System.out.println("Professor: " + name);
+System.out.println("Salary : " + salary);
+}
+@Override
+public double calculateSalary() throws Exception {
+if (name == null || name.trim().isEmpty())
+throw new Exception("Professor name cannot be null or empty.");
+if (salary < 0)
+throw new Exception("Salary cannot be negative.");
+return salary;
+}
+}
+
+// File: StaffDemo.java
+import university.staff.Professor;
+public class StaffDemo {
+public static void main(String[] args) {
+Professor professor = new Professor("Dr. Rao", 75000);
+try {
+professor.display();
+double salary = professor.calculateSalary();
+System.out.println("Validated salary: " + salary);
+} catch (Exception e) {
+System.out.println("Exception: " + e.getMessage());
+}
+}
+}
+
+---
+
+### Page 6
+
+**Module 4 - Program 2: Student Registration**
+
+```java
+// File: student/registration/InvalidRegistrationException.java
+package student.registration;
+public class InvalidRegistrationException extends Exception {
+public InvalidRegistrationException(String message) {
+super (message);
+}
+}
+
+// File: student/registration/Registrable.java
+package student.registration;
+public interface Registrable {
+void register() throws InvalidRegistrationException;
+}
+
+// File: student/registration/Student.java
+package student.registration;
+public class Student implements Registrable {
+private String name;
+private int age;
+public Student(String name, int age) {
+this.name = name;
+this.age = age;
+}
+@Override
+public void register() throws InvalidRegistrationException {
+if (age < 18)
+throw new InvalidRegistrationException(
+"Registration failed: age must be 18 or above.");
+System.out.println(name + " registered successfully.");
+}
+}
+
+// File: RegistrationDemo.java
+import student.registration.*;
+public class RegistrationDemo {
+public static void main(String[] args) {
+Student student = new Student("Rahul", 17);
+try {
+student.register();
+} catch (InvalidRegistrationException e) {
+System.out.println("Custom Exception: " + e.getMessage());
+} finally {
+System.out.println("Registration process completed.");
+}
+}
+}
+
+
+//module 5 
+//1
+class TicketCounter {
+    private int availableTickets = 5;
+ 
+    // synchronized prevents race conditions
+    public synchronized void bookTicket(String user) {
+        System.out.println(user + " is trying to book a ticket.");
+ 
+        if (availableTickets > 0) {
+            System.out.println(user + " booked ticket "
+                    + availableTickets);
+            availableTickets--;
+            System.out.println("Tickets remaining: "
+                    + availableTickets);
+        } else {
+            System.out.println(user
+                    + " could not book: no tickets available.");
+        }
+    }
+}
+ 
+// Thread created by extending Thread
+class VIPUser extends Thread {
+    private TicketCounter counter;
+ 
+    VIPUser(TicketCounter counter) {
+        super("VIP-User");
+        this.counter = counter;
+        setPriority(Thread.MAX_PRIORITY);
+    }
+ 
+    @Override
+    public void run() {
+        counter.bookTicket(getName());
+    }
+}
+ 
+// Thread created by implementing Runnable
+class RegularUser implements Runnable {
+    private TicketCounter counter;
+    private String userName;
+ 
+    RegularUser(TicketCounter counter, String userName) {
+        this.counter = counter;
+        this.userName = userName;
+    }
+ 
+    @Override
+    public void run() {
+        counter.bookTicket(userName);
+    }
+}
+ 
+public class TicketCounterDemo {
+    public static void main(String[] args)
+            throws InterruptedException {
+ 
+        TicketCounter counter = new TicketCounter();
+ 
+        VIPUser vip = new VIPUser(counter);
+ 
+        Thread regular1 = new Thread(
+                new RegularUser(counter, "Regular-User-1"));
+        Thread regular2 = new Thread(
+                new RegularUser(counter, "Regular-User-2"));
+        Thread regular3 = new Thread(
+                new RegularUser(counter, "Regular-User-3"));
+        Thread regular4 = new Thread(
+                new RegularUser(counter, "Regular-User-4"));
+ 
+        regular1.setPriority(Thread.NORM_PRIORITY);
+        regular2.setPriority(Thread.NORM_PRIORITY);
+        regular3.setPriority(Thread.NORM_PRIORITY);
+        regular4.setPriority(Thread.NORM_PRIORITY);
+ 
+        vip.start();
+        regular1.start();
+        regular2.start();
+        regular3.start();
+        regular4.start();
+ 
+        vip.join();
+        regular1.join();
+        regular2.join();
+        regular3.join();
+        regular4.join();
+ 
+        System.out.println("\nAll booking threads completed.");
+    }
+}
+//2
+
+public class BankApp {
+enum TransactionType {
+DEPOSIT, WITHDRAW
+}
+public static void main(String[] args) {
+System.out.println("--- Demonstrating Enum Methods ---");
+System.out.print("Available Types (values()): ");
+for (TransactionType type: TransactionType.values()) {
+System.out.print(type + " ");
+}
+System.out.println();
+TransactionType typeFromStr = TransactionType.valueOf("DEPOSIT");
+System.out.println("Converted String to Enum (valueOf()): " + typeFromStr + "\n");
+
+BankAccount account = new BankAccount (1001, 1000.0);
+System.out.println("Account 1001 created with balance: $" + account.getBalance() + "\n");
+System.out.println("--- Starting Concurrent Transactions ---");
+Thread t1 = new Thread(
+new TransactionTask(account, TransactionType.DEPOSIT, 500),
+"DepositThread-High");
+Thread t2 = new Thread(
+new TransactionTask(account, TransactionType.WITHDRAW, 300),
+"WithdrawThread-Low");
+Thread t3 = new Thread(
+new TransactionTask(account, TransactionType.DEPOSIT, 200),
+"DepositThread-Normal");
+t1.setPriority (Thread.MAX_PRIORITY);
+t2.setPriority (Thread.MIN_PRIORITY);
+t3.setPriority (Thread.NORM_PRIORITY);
+t2.start();
+t3.start();
+t1.start();
+try {
+t1.join();
+t2.join();
+t3.join();
+} catch (InterruptedException e) {
+e.printStackTrace();
+}
+System.out.println("\nFinal Balance: $" + account.getBalance());
+}
+static class BankAccount {
+private final int accountId;
+private double balance;
+public BankAccount(int accountId, double balance) {
+this.accountId = accountId;
+this.balance = balance;
+}
+public synchronized void deposit (double amount) {
+System.out.println(Thread.currentThread().getName()
++ " [Priority: "
++ Thread.currentThread().getPriority()
++ "] is depositing: $" + amount);
+balance = balance + amount;
+System.out.println("Updated Balance: $" + balance);
+}
+public synchronized void withdraw (double amount) {
+System.out.println(Thread.currentThread().getName()
++ " [Priority: "
++ Thread.currentThread().getPriority()
++ "] is withdrawing: $" + amount);
+if (balance >= amount) {
+balance = balance - amount;
+System.out.println("Updated Balance: $" + balance);
+} else {
+System.out.println("Insufficient funds for "
++ Thread.currentThread().getName());
+}
+}
+public synchronized double getBalance() {
+
+return balance;
+}
+}
+static class TransactionTask implements Runnable {
+private final BankAccount account;
+private final TransactionType type;
+private final double amount;
+public TransactionTask(BankAccount account, TransactionType type, double amount) {
+this.account = account;
+this.type = type;
+this.amount = amount;
+}
+@Override
+public void run() {
+if (type == TransactionType.DEPOSIT) {
+account.deposit (amount);
+} else if (type == TransactionType.WITHDRAW) {
+account.withdraw(amount);
+}
+}
+}
+}
