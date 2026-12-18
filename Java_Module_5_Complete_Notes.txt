@@ -1,0 +1,812 @@
+JAVA MODULE 5 – COMPLETE NOTES IN SIMPLE LANGUAGE
+
+CHAPTER 1: MULTITHREADING
+
+1.  WHAT IS MULTITHREADING?
+
+Definition: Multithreading in Java is a feature that allows a program to
+execute multiple threads simultaneously.
+
+A thread is a small unit of execution inside a program.
+
+Example: A computer can play music, download a file, and open a browser
+while these tasks make progress concurrently.
+
+Advantages of Multithreading: 1. Better CPU utilization – Uses CPU
+resources efficiently. 2. Faster execution – Multiple tasks can progress
+concurrently. 3. Resource sharing – Threads share the memory of the same
+process. 4. Improved responsiveness – Applications remain responsive
+during background tasks. 5. Cost-effective – Threads are generally
+cheaper to create than separate processes.
+
+2.  HOW TO MAKE A CLASS THREADABLE
+
+Java provides two main methods: 1. By extending the Thread class. 2. By
+implementing the Runnable interface.
+
+METHOD 1: EXTENDING THE THREAD CLASS
+
+Definition: A class becomes threadable by extending the predefined
+Thread class and overriding its run() method.
+
+Program:
+
+class MyThread extends Thread { public void run() {
+System.out.println(“Thread is running”); } }
+
+public class Main { public static void main(String[] args) { MyThread t1
+= new MyThread(); t1.start(); } }
+
+Output: Thread is running
+
+Explanation: - extends Thread: Inherits the Thread class. - run():
+Contains the task to execute. - new MyThread(): Creates a thread
+object. - start(): Starts a new thread and internally invokes run().
+
+Important: Use start() to begin a new thread. Calling run() directly
+does not start a separate thread.
+
+METHOD 2: IMPLEMENTING RUNNABLE INTERFACE
+
+Definition: A class can become threadable by implementing the Runnable
+interface and defining the run() method.
+
+Program:
+
+class MyTask implements Runnable { public void run() {
+System.out.println(“Thread is running using Runnable”); } }
+
+public class Main { public static void main(String[] args) { MyTask task
+= new MyTask(); Thread t1 = new Thread(task); t1.start(); } }
+
+Output: Thread is running using Runnable
+
+Explanation: 1. implements Runnable – Implements the Runnable interface.
+2. run() – Defines the task. 3. new MyTask() – Creates the task object.
+4. new Thread(task) – Passes the task to a Thread object. 5. start() –
+Starts thread execution.
+
+3.  DIFFERENCE BETWEEN THREAD AND RUNNABLE
+
+Extending Thread: - Uses extends Thread. - Class inherits Thread
+class. - Cannot extend another class. - Task and thread are combined. -
+Less flexible.
+
+Implementing Runnable: - Uses implements Runnable. - Class implements
+Runnable interface. - Can extend another class. - Task and thread are
+separated. - More flexible.
+
+Both approaches use the run() method and start() method.
+
+4.  HANDLING EXCEPTIONS IN RUNNABLE
+
+In Java, checked exceptions must be handled inside the run() method
+because Runnable’s run() method cannot declare checked exceptions using
+throws.
+
+Program:
+
+class MyTask implements Runnable { public void run() { try { int result
+= 10 / 0; } catch (ArithmeticException e) {
+System.out.println(“Exception handled inside Runnable”); } } }
+
+public class Main { public static void main(String[] args) { Thread t =
+new Thread(new MyTask()); t.start(); } }
+
+Output: Exception handled inside Runnable
+
+Explanation: - 10 / 0 causes an ArithmeticException. - try contains code
+that may cause an exception. - catch handles the exception. - The thread
+can finish after handling it.
+
+5.  SYNCHRONIZATION
+
+Definition: Synchronization in Java is a mechanism that controls access
+to shared resources when multiple threads are running. It allows only
+one thread at a time to execute a protected section using the same lock.
+
+Why synchronization is needed: If two users try to book the last
+available ticket at the same time, both threads might think a ticket is
+available. This problem is called a race condition.
+
+Synchronization prevents conflicting access and data inconsistency.
+
+THREE TYPES OF SYNCHRONIZATION
+
+1.  Synchronized method
+2.  Synchronized block
+3.  Static synchronization
+
+A. SYNCHRONIZED METHOD
+
+Definition: A synchronized method allows only one thread at a time to
+execute that method on the same object.
+
+Syntax:
+
+public synchronized void increment() { count++; }
+
+Program:
+
+class Counter { int count = 0;
+
+    public synchronized void increment() {
+        count++;
+    }
+
+    public synchronized int get() {
+        return count;
+    }
+
+}
+
+public class Main { public static void main(String[] args) { Counter c =
+new Counter();
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                c.increment();
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                c.increment();
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        try {
+            t1.join();
+            t2.join();
+        }
+        catch (InterruptedException e) {
+            System.out.println(e);
+        }
+
+        System.out.println("Counter: " + c.get());
+    }
+
+}
+
+Output: Counter: 2000
+
+Explanation: - Both threads use the same Counter object. - Each thread
+increments the counter 1000 times. - synchronized prevents simultaneous
+updates to the counter. - join() makes the main thread wait until both
+threads finish. - Final count is 2000.
+
+B. SYNCHRONIZED BLOCK
+
+Definition: A synchronized block protects only a specific part of a
+method instead of locking the entire method.
+
+Syntax:
+
+synchronized (lock) { // Critical section }
+
+Program:
+
+class Counter { int count = 0;
+
+    public void increment() {
+        System.out.println("Preparing to increment");
+
+        synchronized (this) {
+            count++;
+            System.out.println("Count: " + count);
+        }
+    }
+
+}
+
+public class Main { public static void main(String[] args) { Counter c =
+new Counter();
+
+        Thread t1 = new Thread(() -> c.increment());
+        Thread t2 = new Thread(() -> c.increment());
+
+        t1.start();
+        t2.start();
+    }
+
+}
+
+Possible output: Preparing to increment Preparing to increment Count: 1
+Count: 2
+
+Explanation: - synchronized (this) locks the current Counter object. -
+Only one thread can enter that block at a time using the same object. -
+Code outside the block can execute concurrently.
+
+C. STATIC SYNCHRONIZATION
+
+Definition: Static synchronization is used to control access to static
+methods or shared class-level data. It locks the class object instead of
+an individual object.
+
+Program:
+
+class Table { synchronized static void printTable(int n) { for (int i =
+1; i <= 3; i++) { System.out.println(n * i); } } }
+
+class Thread1 extends Thread { public void run() { Table.printTable(1);
+} }
+
+class Thread2 extends Thread { public void run() { Table.printTable(10);
+} }
+
+public class Main { public static void main(String[] args) { Thread1 t1
+= new Thread1(); Thread2 t2 = new Thread2();
+
+        t1.start();
+        t2.start();
+    }
+
+}
+
+Possible output: 1 2 3 10 20 30
+
+The two groups may appear in the opposite order, but each synchronized
+static method call executes as one protected section.
+
+DIFFERENCE BETWEEN THREE SYNCHRONIZATION TYPES
+
+Synchronized method: - Lock target: Current object (this). - Scope:
+Entire instance method. - Used when the whole method relies on shared
+state.
+
+Synchronized block: - Lock target: Specified lock object. - Scope:
+Selected lines of code. - Used when only a small portion of a method
+needs protection.
+
+Static synchronization: - Lock target: Class object. - Scope: Entire
+static method. - Used to protect shared static variables across all
+instances.
+
+6.  THREAD PRIORITIES
+
+Definition: Thread priority is an integer value between 1 and 10 that
+gives the thread scheduler a hint about which thread should receive CPU
+preference.
+
+Three predefined priority constants:
+
+Thread.MIN_PRIORITY = 1 (lowest) Thread.NORM_PRIORITY = 5 (normal)
+Thread.MAX_PRIORITY = 10 (highest)
+
+Methods: 1. setPriority(int priority) – Sets the priority. 2.
+getPriority() – Returns the priority.
+
+Program:
+
+class MyThread extends Thread { public void run() {
+System.out.println(getName() + ” : ” + getPriority()); } }
+
+public class Main { public static void main(String[] args) { MyThread t1
+= new MyThread(); MyThread t2 = new MyThread(); MyThread t3 = new
+MyThread();
+
+        t1.setPriority(Thread.MIN_PRIORITY);
+        t2.setPriority(Thread.NORM_PRIORITY);
+        t3.setPriority(Thread.MAX_PRIORITY);
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+
+}
+
+Possible output: Thread-0 : 1 Thread-1 : 5 Thread-2 : 10
+
+Important: Execution order is not guaranteed. Higher priority does not
+guarantee that a thread executes first. It depends on the thread
+scheduler.
+
+7.  THREAD PRIORITY INHERITANCE
+
+Definition: A newly created thread normally inherits the priority of the
+thread that creates it.
+
+Program:
+
+public class Main { public static void main(String[] args) {
+Thread.currentThread().setPriority(7);
+
+        Thread t1 = new Thread();
+        Thread t2 = new Thread();
+
+        System.out.println(t1.getPriority());
+        System.out.println(t2.getPriority());
+    }
+
+}
+
+Output: 7 7
+
+Explanation: - Main thread priority is changed to 7. - Two new threads
+are created. - Both inherit priority 7 from the main thread.
+
+CHAPTER 2: ENUMERATIONS, WRAPPER CLASSES, AUTOBOXING AND UNBOXING
+
+8.  ENUMERATIONS (ENUM)
+
+Definition: An enumeration in Java is a special data type used to define
+a fixed set of named constants.
+
+Example: Days of the week have seven possible values.
+
+Syntax:
+
+enum Day { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY,
+SUNDAY }
+
+Program:
+
+enum Day { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY,
+SUNDAY }
+
+public class Main { public static void main(String[] args) { Day today =
+Day.FRIDAY;
+
+        switch (today) {
+            case FRIDAY:
+                System.out.println("Almost weekend!");
+                break;
+
+            case SATURDAY:
+            case SUNDAY:
+                System.out.println("Weekend!");
+                break;
+
+            default:
+                System.out.println("Working day");
+        }
+    }
+
+}
+
+Output: Almost weekend!
+
+Advantages of enum: 1. Defines a fixed set of constants. 2. Improves
+readability. 3. Provides type safety. 4. Avoids using random integer or
+string values.
+
+9.  IMPORTANT ENUM METHODS
+
+A. values() Returns an array containing all enum constants in
+declaration order.
+
+B. valueOf() Converts an exact string name into its matching enum
+constant.
+
+C. ordinal() Returns the zero-based position of an enum constant.
+
+D. name() Returns the exact name of the enum constant as a String.
+
+Program:
+
+enum Colors { RED, GREEN, BLUE }
+
+public class EnumMethods { public static void main(String[] args) {
+System.out.println(“All Colors:”);
+
+        for (Colors c : Colors.values()) {
+            System.out.println(c);
+        }
+
+        Colors color = Colors.valueOf("GREEN");
+
+        System.out.println("Selected Color: " + color);
+        System.out.println("Position: " + color.ordinal());
+        System.out.println("Name: " + color.name());
+    }
+
+}
+
+Output: All Colors: RED GREEN BLUE Selected Color: GREEN Position: 1
+Name: GREEN
+
+Explanation: Colors.valueOf(“GREEN”) converts the String “GREEN” into
+the enum constant Colors.GREEN.
+
+Important: The String must match the enum constant’s name exactly,
+including uppercase and lowercase letters.
+
+10. TYPE WRAPPER CLASSES
+
+Definition: Wrapper classes are Java classes that convert primitive data
+types into objects.
+
+All eight primitive types and wrapper classes:
+
+byte – Byte short – Short int – Integer long – Long float – Float double
+– Double char – Character boolean – Boolean
+
+Wrapper classes are available in the java.lang package.
+
+Program:
+
+public class WrapperExample { public static void main(String[] args) {
+int a = 10;
+
+        Integer obj = Integer.valueOf(a);
+
+        System.out.println("Primitive value: " + a);
+        System.out.println("Wrapper object: " + obj);
+    }
+
+}
+
+Output: Primitive value: 10 Wrapper object: 10
+
+Explanation: - int a = 10 creates a primitive integer. - Integer is the
+wrapper class for int. - Integer.valueOf(a) converts the integer into an
+Integer object.
+
+11. AUTOBOXING
+
+Definition: Autoboxing is the automatic conversion of a primitive data
+type into its corresponding wrapper class object.
+
+Program:
+
+public class AutoboxingExample { public static void main(String[] args)
+{ int a = 100;
+
+        Integer obj = a;
+
+        System.out.println("Integer object: " + obj);
+    }
+
+}
+
+Output: Integer object: 100
+
+Java automatically converts int into Integer.
+
+12. UNBOXING
+
+Definition: Unboxing is the automatic conversion of a wrapper class
+object into its corresponding primitive data type.
+
+Program:
+
+public class UnboxingExample { public static void main(String[] args) {
+Integer obj = 200;
+
+        int a = obj;
+
+        System.out.println("Primitive value: " + a);
+    }
+
+}
+
+Output: Primitive value: 200
+
+DIFFERENCE BETWEEN AUTOBOXING AND UNBOXING
+
+Autoboxing: - Primitive to wrapper object. - Example: int to Integer.
+
+Unboxing: - Wrapper object to primitive. - Example: Integer to int.
+
+Memory trick: - Autoboxing = putting a primitive inside a wrapper. -
+Unboxing = taking a primitive value out of a wrapper.
+
+13. STUDENT MARKS PROGRAM – AUTOBOXING AND UNBOXING
+
+Program:
+
+class StudentMarks { public static void main(String[] args) { //
+Primitive values int subject1 = 85; int subject2 = 90; int subject3 =
+80;
+
+        // Autoboxing
+        Integer mark1 = subject1;
+        Integer mark2 = subject2;
+        Integer mark3 = subject3;
+
+        System.out.println("Student Marks:");
+        System.out.println("Subject 1: " + mark1);
+        System.out.println("Subject 2: " + mark2);
+        System.out.println("Subject 3: " + mark3);
+
+        // Unboxing
+        int m1 = mark1;
+        int m2 = mark2;
+        int m3 = mark3;
+
+        // Calculate total and average
+        int total = m1 + m2 + m3;
+        double average = total / 3.0;
+
+        System.out.println("Total Marks: " + total);
+        System.out.println("Average Marks: " + average);
+
+        if (average >= 40) {
+            System.out.println("Result: PASS");
+        }
+        else {
+            System.out.println("Result: FAIL");
+        }
+    }
+
+}
+
+Output: Student Marks: Subject 1: 85 Subject 2: 90 Subject 3: 80 Total
+Marks: 255 Average Marks: 85.0 Result: PASS
+
+Explanation: 1. Three primitive integer marks are created. 2. They are
+converted into Integer objects using autoboxing. 3. The objects are
+converted back into primitive integers using unboxing. 4. Total and
+average are calculated. 5. The program checks whether the average is at
+least 40.
+
+CHAPTER 3: LAB PROGRAMS
+
+14. TICKET COUNTER PROGRAM
+
+Question: Design a class TicketCounter where multiple users (threads)
+try to book tickets simultaneously.
+
+Requirements: 1. Use synchronization to prevent race conditions. 2.
+Create threads using both Thread and Runnable. 3. Assign priorities
+based on user type. 4. Use enum UserType { VIP, REGULAR }. 5. Use
+valueOf() to convert String input.
+
+Program:
+
+enum UserType { VIP, REGULAR }
+
+class TicketCounter { int availableTickets = 5;
+
+    public synchronized void bookTicket(String user) {
+        System.out.println(user + " is trying to book");
+
+        if (availableTickets > 0) {
+            System.out.println(user + " booked ticket " + availableTickets);
+
+            availableTickets--;
+
+            System.out.println("Tickets remaining: " + availableTickets);
+        }
+        else {
+            System.out.println(user + " could not book ticket");
+        }
+    }
+
+}
+
+// Creating thread by extending Thread class VIPUser extends Thread {
+TicketCounter counter; UserType type;
+
+    VIPUser(TicketCounter counter, String type) {
+        this.counter = counter;
+        this.type = UserType.valueOf(type);
+
+        setPriority(Thread.MAX_PRIORITY);
+    }
+
+    public void run() {
+        counter.bookTicket(type + "-User");
+    }
+
+}
+
+// Creating thread by implementing Runnable class RegularUser implements
+Runnable { TicketCounter counter; String name;
+
+    RegularUser(TicketCounter counter, String name) {
+        this.counter = counter;
+        this.name = name;
+    }
+
+    public void run() {
+        counter.bookTicket(name);
+    }
+
+}
+
+public class TicketCounterDemo { public static void main(String[] args)
+throws InterruptedException {
+
+        TicketCounter counter = new TicketCounter();
+
+        VIPUser vip = new VIPUser(counter, "VIP");
+
+        RegularUser r1 =
+            new RegularUser(counter, "Regular User 1");
+
+        RegularUser r2 =
+            new RegularUser(counter, "Regular User 2");
+
+        RegularUser r3 =
+            new RegularUser(counter, "Regular User 3");
+
+        RegularUser r4 =
+            new RegularUser(counter, "Regular User 4");
+
+        Thread t1 = new Thread(r1);
+        Thread t2 = new Thread(r2);
+        Thread t3 = new Thread(r3);
+        Thread t4 = new Thread(r4);
+
+        t1.setPriority(Thread.NORM_PRIORITY);
+        t2.setPriority(Thread.NORM_PRIORITY);
+        t3.setPriority(Thread.NORM_PRIORITY);
+        t4.setPriority(Thread.NORM_PRIORITY);
+
+        vip.start();
+        t1.start();
+        t2.start();
+        t3.start();
+        t4.start();
+
+        vip.join();
+        t1.join();
+        t2.join();
+        t3.join();
+        t4.join();
+
+        System.out.println("All booking completed");
+    }
+
+}
+
+Possible output: VIP-User is trying to book VIP-User booked ticket 5
+Tickets remaining: 4
+
+Regular User 1 is trying to book Regular User 1 booked ticket 4 Tickets
+remaining: 3
+
+Regular User 2 is trying to book Regular User 2 booked ticket 3 Tickets
+remaining: 2
+
+Regular User 3 is trying to book Regular User 3 booked ticket 2 Tickets
+remaining: 1
+
+Regular User 4 is trying to book Regular User 4 booked ticket 1 Tickets
+remaining: 0
+
+All booking completed
+
+Important: The actual order can differ because thread priorities do not
+guarantee execution order.
+
+Important code: - enum UserType – Defines VIP and REGULAR. -
+valueOf(type) – Converts String into enum. - extends Thread – Creates
+VIP thread. - implements Runnable – Creates regular user tasks. -
+synchronized – Prevents simultaneous ticket updates. - setPriority() –
+Sets thread priority. - start() – Starts a thread. - join() – Waits for
+thread completion.
+
+15. BANK ACCOUNT PROGRAM
+
+Question: Create a BankAccount class that supports deposit and
+withdrawal using multiple threads.
+
+Requirements: 1. Use Runnable. 2. Use synchronization. 3. Use enum
+TransactionType { DEPOSIT, WITHDRAW }. 4. Demonstrate values() and
+valueOf().
+
+Program:
+
+enum TransactionType { DEPOSIT, WITHDRAW }
+
+class BankAccount { int balance = 1000;
+
+    public synchronized void deposit(int amount) {
+        balance = balance + amount;
+
+        System.out.println("Deposited: " + amount);
+        System.out.println("Balance: " + balance);
+    }
+
+    public synchronized void withdraw(int amount) {
+        if (balance >= amount) {
+            balance = balance - amount;
+
+            System.out.println("Withdrawn: " + amount);
+            System.out.println("Balance: " + balance);
+        }
+        else {
+            System.out.println("Insufficient balance");
+        }
+    }
+
+}
+
+class Transaction implements Runnable { BankAccount account;
+TransactionType type; int amount;
+
+    Transaction(BankAccount account, String type, int amount) {
+        this.account = account;
+        this.type = TransactionType.valueOf(type);
+        this.amount = amount;
+    }
+
+    public void run() {
+        if (type == TransactionType.DEPOSIT) {
+            account.deposit(amount);
+        }
+        else {
+            account.withdraw(amount);
+        }
+    }
+
+}
+
+public class BankDemo { public static void main(String[] args) throws
+InterruptedException {
+
+        BankAccount account = new BankAccount();
+
+        // Display enum values
+        for (TransactionType t : TransactionType.values()) {
+            System.out.println(t);
+        }
+
+        Transaction t1 =
+            new Transaction(account, "DEPOSIT", 500);
+
+        Transaction t2 =
+            new Transaction(account, "WITHDRAW", 300);
+
+        Thread th1 = new Thread(t1);
+        Thread th2 = new Thread(t2);
+
+        th1.start();
+        th2.start();
+
+        th1.join();
+        th2.join();
+
+        System.out.println("Final Balance: " + account.balance);
+    }
+
+}
+
+Possible output: DEPOSIT WITHDRAW Deposited: 500 Balance: 1500
+Withdrawn: 300 Balance: 1200 Final Balance: 1200
+
+Explanation: - BankAccount stores the account balance. - deposit() adds
+money. - withdraw() subtracts money if sufficient balance is
+available. - synchronized protects the balance from conflicting
+updates. - Runnable is used to create transaction tasks. - valueOf()
+converts the transaction String into an enum. - values() displays all
+transaction types.
+
+IMPORTANT EXAM QUESTIONS
+
+CHAPTER 1 – MULTITHREADING 1. Define multithreading. Explain its
+advantages. 2. Explain how to create threads by extending Thread class.
+3. Explain how to create threads using Runnable interface. 4.
+Differentiate Thread and Runnable. 5. Define synchronization. Explain
+its types. 6. Explain synchronized method with a program. 7. Explain
+synchronized block and static synchronization. 8. Explain thread
+priorities with a program. 9. Explain thread priority inheritance.
+
+CHAPTER 2 – ENUM AND WRAPPER CLASSES 1. Define enum with an example. 2.
+Explain values() and valueOf(). 3. Explain ordinal() and name(). 4.
+Define wrapper classes and list all eight. 5. Define autoboxing and
+unboxing with examples. 6. Write a program to calculate student marks
+using autoboxing and unboxing.
+
+LAB PROGRAMS 1. Ticket Counter using synchronization and enum. 2. Bank
+Account using Runnable and synchronization.
+
+QUICK REVISION TABLE
+
+Thread – Small unit of execution. start() – Starts a new thread. run() –
+Contains the task. Runnable – Interface for defining a task.
+Synchronization – Controls shared resource access. join() – Waits for a
+thread to finish. Priority – Values 1 to 10. Enum – Fixed named
+constants. values() – Returns all enum constants. valueOf() – Converts
+String to enum. ordinal() – Position of enum constant. Wrapper class –
+Converts primitive type into an object. Autoboxing – Primitive to
+wrapper. Unboxing – Wrapper to primitive.
+
+END OF MODULE 5
